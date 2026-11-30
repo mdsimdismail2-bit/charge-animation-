@@ -1,0 +1,6 @@
+{
+  "name": "ChargePulse",
+  "description": "Smart mobile battery charging animation & voice alert simulator with Bengali and English notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

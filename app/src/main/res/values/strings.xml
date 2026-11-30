@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">ChargePulse</string>
+    <string name="tagline_bilingual">স্মার্ট চার্জিং মনিটর • Smart Charge Alert</string>
+    <string name="status_charging">Charging • চার্জ হচ্ছে</string>
+    <string name="status_discharging">Discharging • ডিসচার্জ</string>
+    <string name="status_target_reached">Target Reached • টার্গেট পূর্ণ</string>
+    <string name="effect_liquid_wave">Liquid Wave</string>
+    <string name="effect_neon_ring">Neon Ring</string>
+    <string name="effect_particle_glow">Particle Glow</string>
+    <string name="telemetry_speed_title">Speed • স্পিড</string>
+    <string name="telemetry_temp_title">Temp • তাপমাত্রা</string>
+    <string name="telemetry_eta_title">Est. Time • সময়</string>
+    <string name="sim_section_title">Live Simulator • টেস্ট কন্ট্রোল</string>
+    <string name="alert_section_title">Voice &amp; Target Alert • ভয়েস অ্যালার্ট</string>
+    <string name="test_voice_alert">Test Voice Alert</string>
+    <string name="reset_alert">Reset Alert</string>
+    <string name="default_bengali_msg">৮০% চার্জ হয়েছে, মোবাইল খুলতে পারেন</string>
+    <string name="default_english_msg">80% charged, you can unplug your phone</string>
+    <string name="target_reached_title">Charge Target Reached!</string>
+    <string name="target_reached_subtitle">টার্গেট চার্জ সম্পন্ন হয়েছে</string>
+    <string name="dismiss_alert">Dismiss</string>
+</resources>
