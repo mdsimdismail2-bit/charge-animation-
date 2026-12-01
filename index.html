@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>50x+ Live HD Telescope Camera</title>
+  <title>50x+ Live HD Camera (Fixed)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -26,8 +26,7 @@
       background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
     }
     .badge {
-      background: rgba(255,255,255,0.15);
-      backdrop-filter: blur(6px);
+      background: rgba(255,255,255,0.16);
       padding: 6px 12px;
       border-radius: 20px;
       font-size: 13px;
@@ -40,46 +39,27 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      background: #050505;
+      background: #000;
     }
-    video {
-      display: none;
+    video#rawVideo {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+      pointer-events: none;
     }
     canvas#liveCanvas {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-    }
-    /* মিনি প্রিভিউ বক্স (50x জুমে কোথায় আছেন তা দেখার জন্য) */
-    .minimap {
-      position: absolute;
-      top: 60px;
-      right: 14px;
-      width: 90px;
-      height: 120px;
-      border: 1.5px solid rgba(255, 255, 255, 0.6);
-      border-radius: 8px;
-      overflow: hidden;
-      background: #111;
-      display: none;
-      z-index: 9;
-    }
-    .minimap canvas {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .minimap-box {
-      position: absolute;
-      border: 1.5px solid #00ff88;
-      pointer-events: none;
+      object-fit: contain;
+      background: #000;
     }
     .controls {
       position: absolute;
       bottom: 0; left: 0; right: 0;
       z-index: 10;
       padding: 16px;
-      background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.4), transparent);
+      background: linear-gradient(to top, rgba(0,0,0,0.92), rgba(0,0,0,0.45), transparent);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -96,13 +76,14 @@
     }
     .presets {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
     }
     .presets button, .action-btn {
       background: rgba(255,255,255,0.16);
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.22);
       padding: 6px 12px;
       border-radius: 18px;
       font-size: 13px;
@@ -117,21 +98,34 @@
       display: flex;
       justify-content: space-around;
       align-items: center;
-      margin-top: 4px;
     }
     .shutter {
-      width: 66px;
-      height: 66px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
       background: #fff;
       border: 4px solid #00e676;
       cursor: pointer;
     }
-    .shutter:active { transform: scale(0.92); }
     .status-pill {
       color: #00e676;
       font-size: 12px;
       text-align: center;
+    }
+    .error-box {
+      position: absolute;
+      inset: 20px;
+      margin: auto;
+      max-width: 360px;
+      height: fit-content;
+      background: #1a1a1a;
+      border: 1px solid #ff5252;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+      z-index: 20;
     }
   </style>
 </head>
@@ -140,21 +134,17 @@
   <div class="top-bar">
     <div class="badge" id="zoomBadge">1.0x</div>
     <div class="badge" id="hdStatus">AUTO HD: ON</div>
-    <button class="action-btn" id="torchBtn">Flash</button>
+    <button class="action-btn" id="switchCamBtn">Flip</button>
   </div>
 
   <div class="viewer">
-    <video id="video" playsinline autoplay muted></video>
+    <video id="rawVideo" playsinline autoplay muted></video>
     <canvas id="liveCanvas"></canvas>
-
-    <div class="minimap" id="minimapWrap">
-      <canvas id="miniCanvas"></canvas>
-      <div class="minimap-box" id="miniBox"></div>
-    </div>
+    <div class="error-box" id="errorBox"></div>
   </div>
 
   <div class="controls">
-    <div class="status-pill" id="modeInfo">Hardware + AI Sharpness Active</div>
+    <div class="status-pill" id="modeInfo">ক্যামেরা চালু হচ্ছে...</div>
 
     <div class="presets">
       <button data-z="1" class="active">1x</button>
@@ -172,73 +162,101 @@
     </div>
 
     <div class="bottom-actions">
-      <button class="action-btn" id="hdToggleBtn">HD Sharp: ON</button>
-      <button class="shutter" id="captureBtn" title="Capture HD Photo"></button>
-      <button class="action-btn" id="stabilizeBtn">Stabilize: ON</button>
+      <button class="action-btn" id="hdToggleBtn">HD Clarity: ON</button>
+      <button class="shutter" id="captureBtn" title="Capture"></button>
+      <button class="action-btn" id="torchBtn">Flash</button>
     </div>
   </div>
 
   <script>
-    const video = document.getElementById('video');
-    const liveCanvas = document.getElementById('liveCanvas');
-    const ctx = liveCanvas.getContext('2d', { willReadFrequently: true });
-    const miniCanvas = document.getElementById('miniCanvas');
-    const miniCtx = miniCanvas.getContext('2d');
-    const minimapWrap = document.getElementById('minimapWrap');
-    const miniBox = document.getElementById('miniBox');
+    const video = document.getElementById('rawVideo');
+    const canvas = document.getElementById('liveCanvas');
+    const ctx = canvas.getContext('2d');
+    const errorBox = document.getElementById('errorBox');
 
     const zoomSlider = document.getElementById('zoomSlider');
     const zoomBadge = document.getElementById('zoomBadge');
     const hdToggleBtn = document.getElementById('hdToggleBtn');
     const hdStatus = document.getElementById('hdStatus');
-    const stabilizeBtn = document.getElementById('stabilizeBtn');
+    const switchCamBtn = document.getElementById('switchCamBtn');
     const torchBtn = document.getElementById('torchBtn');
     const captureBtn = document.getElementById('captureBtn');
     const modeInfo = document.getElementById('modeInfo');
     const presetBtns = document.querySelectorAll('.presets button');
 
+    let currentStream = null;
     let track = null;
-    let hwMinZoom = 1;
-    let hwMaxZoom = 1;
-    let hasHwZoom = false;
+    let facingMode = 'environment';
+    let hwMinZoom = 1, hwMaxZoom = 1, hasHwZoom = false;
     let torchOn = false;
-
     let targetZoom = 1;
     let autoHd = true;
-    let stabilize = true;
-    let prevFrameData = null;
+    let rafId = null;
 
-    async function initCamera() {
+    function showError(msg) {
+      errorBox.style.display = 'block';
+      errorBox.innerHTML = msg;
+    }
+
+    function hideError() {
+      errorBox.style.display = 'none';
+    }
+
+    async function stopStream() {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+      }
+    }
+
+    async function startCamera() {
+      hideError();
+      await stopStream();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError('এই ব্রাউজারে ক্যামেরা API সাপোর্ট করছে না অথবা লিংকটি HTTPS নয়।');
+        return;
+      }
+
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 3840 }, // সর্বোচ্চ 4K রেজোলিউশন নেওয়ার চেষ্টা
-            height: { ideal: 2160 }
+            facingMode: { ideal: facingMode },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
           },
           audio: false
         });
-        video.srcObject = stream;
-        track = stream.getVideoTracks()[0];
 
+        currentStream = stream;
+        video.srcObject = stream;
+        await video.play();
+
+        track = stream.getVideoTracks()[0];
         const caps = track.getCapabilities ? track.getCapabilities() : {};
+
         if (caps.zoom) {
           hasHwZoom = true;
           hwMinZoom = caps.zoom.min || 1;
           hwMaxZoom = caps.zoom.max || 1;
+        } else {
+          hasHwZoom = false;
+          hwMinZoom = 1;
+          hwMaxZoom = 1;
         }
-        modeInfo.textContent = hasHwZoom
-          ? `Optical/Sensor Max: ${hwMaxZoom}x + Digital up to 80x`
-          : `Digital Super-Zoom up to 80x Active`;
 
-        requestAnimationFrame(renderLoop);
+        modeInfo.textContent = hasHwZoom
+          ? `Sensor Zoom: ${hwMaxZoom}x + Digital Zoom up to 80x`
+          : `Digital Super-Zoom up to 80x Ready`;
+
+        rafId = requestAnimationFrame(drawFrame);
       } catch (err) {
-        alert('ক্যামেরা চালু করা যায়নি। HTTPS লিংক ও ক্যামেরা পারমিশন চেক করুন।');
+        showError(`ক্যামেরা চালু করা যায়নি: ${err.message || err.name}<br>ব্রাউজার সেটিংস থেকে Camera Permission Allow করুন এবং অন্য অ্যাপে ক্যামেরা খোলা থাকলে বন্ধ করুন।`);
       }
     }
 
-    async function setZoom(val) {
-      targetZoom = Math.max(1, Math.min(80, parseFloat(val)));
+    async function applyZoom(val) {
+      targetZoom = Math.max(1, Math.min(80, parseFloat(val) || 1));
       zoomSlider.value = targetZoom;
       zoomBadge.textContent = `${targetZoom.toFixed(1)}x`;
 
@@ -246,143 +264,83 @@
         btn.classList.toggle('active', parseFloat(btn.dataset.z) === Math.round(targetZoom));
       });
 
-      // প্রথমে হার্ডওয়্যার জুম ব্যবহার করা হবে
       if (hasHwZoom && track) {
-        const appliedHw = Math.min(hwMaxZoom, Math.max(hwMinZoom, targetZoom));
+        const hwVal = Math.min(hwMaxZoom, Math.max(hwMinZoom, targetZoom));
         try {
-          await track.applyConstraints({ advanced: [{ zoom: appliedHw }] });
-        } catch (e) {}
+          await track.applyConstraints({ advanced: [{ zoom: hwVal }] });
+        } catch (_) {}
       }
-
-      // 4x এর বেশি জুমে মিনিম্যাপ দেখাবে যাতে ফোকাস হারিয়ে না যায়
-      minimapWrap.style.display = targetZoom >= 4 ? 'block' : 'none';
     }
 
-    // রিয়েল-টাইম শার্পেনিং (Convolution Sharpen Filter)
-    function applySharpen(imageData, strength) {
-      const w = imageData.width;
-      const h = imageData.height;
-      const src = imageData.data;
-      const output = ctx.createImageData(w, h);
-      const dst = output.data;
-
-      const k = strength; // শার্পনেস মাত্রা
-      const center = 1 + 4 * k;
-      const side = -k;
-
-      for (let y = 1; y < h - 1; y++) {
-        for (let x = 1; x < w - 1; x++) {
-          const idx = (y * w + x) * 4;
-          for (let c = 0; c < 3; c++) {
-            const val =
-              src[idx + c] * center +
-              src[idx - 4 + c] * side +
-              src[idx + 4 + c] * side +
-              src[idx - w * 4 + c] * side +
-              src[idx + w * 4 + c] * side;
-            dst[idx + c] = val < 0 ? 0 : val > 255 ? 255 : val;
-          }
-          dst[idx + 3] = 255;
-        }
-      }
-      return output;
-    }
-
-    function renderLoop() {
-      if (video.readyState >= 2) {
+    function drawFrame() {
+      if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
         const vw = video.videoWidth;
         const vh = video.videoHeight;
 
-        // প্রসেসিং ফাস্ট রাখার জন্য ক্যানভাস সাইজ ব্যালেন্স রাখা
-        const cw = Math.min(1080, window.innerWidth * 1.5);
-        const ch = Math.round(cw * (vh / vw));
-        if (liveCanvas.width !== cw || liveCanvas.height !== ch) {
-          liveCanvas.width = cw;
-          liveCanvas.height = ch;
+        if (canvas.width !== vw || canvas.height !== vh) {
+          canvas.width = vw;
+          canvas.height = vh;
         }
 
-        // হার্ডওয়্যার জুম বাদে বাকি ডিজিটাল জুম হিসাব
-        const currentHw = hasHwZoom ? Math.min(hwMaxZoom, targetZoom) : 1;
-        const digitalZoom = targetZoom / currentHw;
+        const appliedHw = hasHwZoom ? Math.min(hwMaxZoom, targetZoom) : 1;
+        const digitalZoom = Math.max(1, targetZoom / appliedHw);
 
         const cropW = vw / digitalZoom;
         const cropH = vh / digitalZoom;
         const cropX = (vw - cropW) / 2;
         const cropY = (vh - cropH) / 2;
 
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cw, ch);
-
-        // হাই জুমে নয়েজ কমাতে ও স্থির রাখতে ফ্রেম ব্লেন্ডিং (Stabilization)
-        let frame = ctx.getImageData(0, 0, cw, ch);
-        if (stabilize && targetZoom > 5 && prevFrameData && prevFrameData.length === frame.data.length) {
-          const d = frame.data;
-          for (let i = 0; i < d.length; i += 4) {
-            d[i] = d[i] * 0.72 + prevFrameData[i] * 0.28;
-            d[i + 1] = d[i + 1] * 0.72 + prevFrameData[i + 1] * 0.28;
-            d[i + 2] = d[i + 2] * 0.72 + prevFrameData[i + 2] * 0.28;
-          }
+        if (autoHd && targetZoom > 1.2) {
+          const contrastVal = Math.min(1.25, 1 + (targetZoom / 80) * 0.22);
+          ctx.filter = `contrast(${contrastVal.toFixed(2)}) brightness(1.03) saturate(1.06)`;
+        } else {
+          ctx.filter = 'none';
         }
-        prevFrameData = new Uint8ClampedArray(frame.data);
 
-        // Auto HD Sharpening (জুম বাড়ার সাথে সাথে স্বয়ংক্রিয়ভাবে শার্পনেস বাড়বে)
-        if (autoHd && targetZoom > 1.5) {
-          const sharpPower = Math.min(0.65, 0.15 + (targetZoom / 80) * 0.5);
-          frame = applySharpen(frame, sharpPower);
-        }
-        ctx.putImageData(frame, 0, 0);
-
-        // মিনিম্যাপ আপডেট
-        if (targetZoom >= 4) {
-          miniCanvas.width = 90;
-          miniCanvas.height = 120;
-          miniCtx.drawImage(video, 0, 0, 90, 120);
-          const boxW = Math.max(8, 90 / digitalZoom);
-          const boxH = Math.max(10, 120 / digitalZoom);
-          miniBox.style.width = `${boxW}px`;
-          miniBox.style.height = `${boxH}px`;
-          miniBox.style.left = `${(90 - boxW) / 2}px`;
-          miniBox.style.top = `${(120 - boxH) / 2}px`;
-        }
+        ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, vw, vh);
       }
-      requestAnimationFrame(renderLoop);
+      rafId = requestAnimationFrame(drawFrame);
     }
 
-    zoomSlider.addEventListener('input', (e) => setZoom(e.target.value));
-    presetBtns.forEach(btn => btn.addEventListener('click', () => setZoom(btn.dataset.z)));
+    zoomSlider.addEventListener('input', (e) => applyZoom(e.target.value));
+    presetBtns.forEach(btn => btn.addEventListener('click', () => applyZoom(btn.dataset.z)));
 
     hdToggleBtn.addEventListener('click', () => {
       autoHd = !autoHd;
-      hdToggleBtn.textContent = `HD Sharp: ${autoHd ? 'ON' : 'OFF'}`;
+      hdToggleBtn.textContent = `HD Clarity: ${autoHd ? 'ON' : 'OFF'}`;
       hdStatus.textContent = `AUTO HD: ${autoHd ? 'ON' : 'OFF'}`;
     });
 
-    stabilizeBtn.addEventListener('click', () => {
-      stabilize = !stabilize;
-      stabilizeBtn.textContent = `Stabilize: ${stabilize ? 'ON' : 'OFF'}`;
+    switchCamBtn.addEventListener('click', async () => {
+      facingMode = facingMode === 'environment' ? 'user' : 'environment';
+      torchOn = false;
+      torchBtn.textContent = 'Flash';
+      await startCamera();
     });
 
     torchBtn.addEventListener('click', async () => {
       if (!track) return;
       const caps = track.getCapabilities ? track.getCapabilities() : {};
       if (!caps.torch) {
-        alert('এই ক্যামেরায় ফ্ল্যাশ সাপোর্ট নেই');
+        alert('এই ক্যামেরায় ফ্ল্যাশ লাইট সাপোর্ট নেই।');
         return;
       }
-      torchOn = !torchOn;
-      await track.applyConstraints({ advanced: [{ torch: torchOn }] });
-      torchBtn.textContent = torchOn ? 'Flash: ON' : 'Flash';
+      try {
+        torchOn = !torchOn;
+        await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+        torchBtn.textContent = torchOn ? 'Flash: ON' : 'Flash';
+      } catch (_) {}
     });
 
     captureBtn.addEventListener('click', () => {
+      if (!canvas.width || !canvas.height) return;
       const link = document.createElement('a');
-      link.download = `HD_Zoom_${targetZoom.toFixed(0)}x_${Date.now()}.png`;
-      link.href = liveCanvas.toDataURL('image/png', 1.0);
+      link.download = `Zoom_${targetZoom.toFixed(0)}x_${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
       link.click();
     });
 
-    initCamera();
+    startCamera();
   </script>
 </body>
 </html>
