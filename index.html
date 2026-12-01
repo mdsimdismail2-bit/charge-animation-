@@ -34,7 +34,8 @@ input[type=range]{flex:1;accent-color:var(--ac)}
 #tag:after{content:" ×"}
 #hint{text-align:center;font-size:13px;color:var(--ac)}
 #tm{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#c92a1ecc;border-radius:999px;padding:3px 12px;font-size:13px;display:none}
-#err{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;background:#111;font-size:15px;line-height:1.7}
+#err[hidden]{display:none!important}
+#err{flex-direction:column;gap:14px;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;background:#111;font-size:15px;line-height:1.7}
 #ov{position:fixed;inset:0;background:#000f;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
 #ov img,#ov video{max-width:100%;max-height:72%;border-radius:14px}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
@@ -74,7 +75,7 @@ input[type=range]{flex:1;accent-color:var(--ac)}
  </div>
 </div>
 <div id="ov"><div id="ovm"></div><div style="display:flex;gap:10px"><button class="b on" id="osh"><svg class="i"><use href="#share"/></svg>শেয়ার / সেভ</button><button class="b" id="ocl"><svg class="i"><use href="#close"/></svg>বন্ধ</button></div><div style="font-size:12px;color:#aaa;text-align:center">শেয়ার না চললে ছবির ওপর চেপে ধরে সেভ করুন</div></div>
-<div id="err" hidden>ক্যামেরা চালু করা যায়নি।<br>ব্রাউজারে ক্যামেরার অনুমতি দিন, তারপর পেজ রিলোড করুন।</div>
+<div id="err" hidden><div>ক্যামেরা চালু করা যায়নি।<br>ব্রাউজারে ক্যামেরার অনুমতি দিন, তারপর নিচের বাটনে চাপুন।</div><div id="ed" style="font-size:12px;color:#888"></div><button class="b on" id="rt">ক্যামেরা চালু করুন</button></div>
 <script>
 const $=s=>document.querySelector(s),cv=(w=2,h=2)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const out=$('#out'),o=out.getContext('2d'),src=cv(),s=src.getContext('2d',{willReadFrequently:true}),tmp=cv(),t=tmp.getContext('2d'),sm=cv(),m=sm.getContext('2d'),mk=cv(),k=mk.getContext('2d'),ms=cv(),q=ms.getContext('2d',{willReadFrequently:true}),gs=cv(),gx=gs.getContext('2d',{willReadFrequently:true}),v=$('#v');
@@ -83,7 +84,10 @@ const K={person:{n:'ব্যক্তি',r:.45,tol:110},animal:{n:'প্র�
 const S={blur:true,inv:false,stab:true,mode:'photo',str:50,kind:'person',tc:null,cx:.5,cy:.5,face:'environment',rec:null};
 function size(){const vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;const r=Math.min(1,720/Math.min(vw,vh));W=Math.round(vw*r)&~1;H=Math.round(vh*r)&~1;[out,src,tmp].forEach(c=>{c.width=W;c.height=H});GW=48;GH=Math.round(48*H/W);gs.width=GW;gs.height=GH;MW=64;MH=Math.round(64*H/W);mk.width=ms.width=MW;mk.height=ms.height=MH;pc=null}
 v.onloadedmetadata=size;
-async function start(){try{if(st)st.getTracks().forEach(x=>x.stop());st=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.face,width:{ideal:1280},height:{ideal:720}}});v.srcObject=st;await v.play();size();$('#err').hidden=true}catch(e){$('#err').hidden=false}}
+async function start(){try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('এই ব্রাউজারে ক্যামেরা সাপোর্ট নেই (HTTPS লাগবে)');if(st)st.getTracks().forEach(x=>x.stop());
+try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.face,width:{ideal:1280},height:{ideal:720}}})}catch(e1){if(e1.name==='NotAllowedError')throw e1;st=await navigator.mediaDevices.getUserMedia({video:true})}
+v.srcObject=st;await v.play();size();$('#err').hidden=true}catch(e){$('#ed').textContent=(e.name||'')+' '+(e.message||'');$('#err').hidden=false}}
+$('#rt').onclick=()=>start();
 let pc=null,pr=null,pos={x:0,y:0},sp={x:0,y:0},cor={x:0,y:0};
 function best(a,b,R=5){let bs=0,bv=1e9;for(let d=-R;d<=R;d++){let sum=0,n=0;for(let i=Math.max(0,-d);i<Math.min(a.length,b.length-d);i++){sum+=Math.abs(a[i]-b[i+d]);n++}sum/=n;if(sum<bv){bv=sum;bs=d}}return bs}
 function stabil(){gx.drawImage(v,0,0,GW,GH);const d=gx.getImageData(0,0,GW,GH).data,c=new Float32Array(GW),r=new Float32Array(GH);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const l=d[(y*GW+x)*4+1];c[x]+=l/GH;r[y]+=l/GW}
