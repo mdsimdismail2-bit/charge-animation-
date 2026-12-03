@@ -1,130 +1,95 @@
-<!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>প্রিমিয়াম ক্যামেরা</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{--ac:#e8c27a;--ac2:#b98a3e;--gl:rgba(24,24,28,.55);--ln:rgba(255,255,255,.14);--tx:#f4efe6;box-sizing:border-box}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;background:#000;color:var(--tx);font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;overflow:hidden}
-#out{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;touch-action:none}
-svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.top,.bot{position:fixed;left:0;right:0;padding:12px 14px;display:flex;flex-direction:column;gap:10px;pointer-events:none}
-.top{top:0;padding-top:calc(12px + env(safe-area-inset-top,0px));background:linear-gradient(#000a,transparent);flex-direction:row;justify-content:space-between;align-items:center}
-.bot{bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#000c 40%)}
-.top>*,.bot>*{pointer-events:auto}
-.b{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln);background:var(--gl);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--tx);border-radius:999px;padding:9px 13px;font:inherit;font-size:13px}
-.b.on{color:#1a1206;background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent}
-.seg{display:flex;gap:2px;border:1px solid var(--ln);background:var(--gl);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;padding:3px}
-.seg .b{border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:7px 11px}
-.seg .b.on{background:linear-gradient(135deg,var(--ac),var(--ac2))}
-.chips{display:flex;gap:8px;justify-content:center}
-.row{display:flex;align-items:center;gap:10px;font-size:12px;color:#d9d2c3}
-input[type=range]{flex:1;accent-color:var(--ac)}
-.shut{display:flex;align-items:center;justify-content:space-between;padding:0 6px}
-.sb{width:76px;height:76px;border-radius:50%;border:3px solid var(--tx);background:none;padding:5px}
-.sb i{display:block;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#fff,#d8cdb8);transition:.2s}
-.sb.vid i{background:linear-gradient(135deg,#ff6a5c,#c92a1e)}
-.sb.rec i{border-radius:14px;transform:scale(.55)}
-.th{width:50px;height:50px;border-radius:14px;border:1.5px solid var(--ln);background:#222 center/cover;color:var(--tx)}
-.pill{display:flex;gap:4px;border-radius:999px;border:1px solid var(--ln);background:var(--gl);padding:3px}
-.pill button{border:0;background:none;color:var(--tx);font:inherit;font-size:13px;padding:7px 14px;border-radius:999px}
-.pill button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#1a1206}
-#tag{position:fixed;transform:translate(-50%,-130%);background:linear-gradient(135deg,var(--ac),var(--ac2));color:#1a1206;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;display:none;pointer-events:auto;white-space:nowrap}
-#tag:after{content:" ×"}
-#hint{text-align:center;font-size:13px;color:var(--ac)}
-#tm{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#c92a1ecc;border-radius:999px;padding:3px 12px;font-size:13px;display:none}
-#err[hidden]{display:none!important}
-#err{flex-direction:column;gap:14px;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;background:#111;font-size:15px;line-height:1.7}
-#ov{position:fixed;inset:0;background:#000f;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
-#ov img,#ov video{max-width:100%;max-height:72%;border-radius:14px}
-#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
-</style></head><body>
-<svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></symbol>
-<symbol id="paw" viewBox="0 0 24 24"><circle cx="7" cy="11" r="1.8"/><circle cx="11" cy="7" r="1.8"/><circle cx="16" cy="8" r="1.8"/><circle cx="19" cy="13" r="1.6"/><path d="M8 18c0-3 2.5-5 4.5-5s4.5 2 4.5 5c0 2-2 2-4.5 1.2C10 20 8 20 8 18z"/></symbol>
-<symbol id="flower" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8C10 6 11 3 12 3s2 3 0 6.8zM14.2 12c3.8-2 6.8-1 6.8 0s-3 2-6.8 0zM12 14.2c2 3.8 1 6.8 0 6.8s-2-3 0-6.8zM9.8 12C6 14 3 13 3 12s3-2 6.8 0z"/></symbol>
-<symbol id="leaf" viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15z"/><path d="M5 19l8-8"/></symbol>
-<symbol id="drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
-<symbol id="stab" viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><circle cx="12" cy="12" r="2.5"/></symbol>
-<symbol id="flip" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/></symbol>
-<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></symbol>
-<symbol id="img" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M5 17l5-4 3 3 3-2 3 3"/></symbol>
-</defs></svg>
-<canvas id="out"></canvas><video id="v" playsinline muted autoplay style="display:none"></video>
-<div id="tag"></div><div id="tm">● 00:00</div><div id="flash"></div>
-<div class="top">
- <button class="b on" id="bs"><svg class="i"><use href="#stab"/></svg>স্থির</button>
- <div class="seg"><button class="b on" id="m0"><svg class="i"><use href="#drop"/></svg>ব্যাকগ্রাউন্ড</button><button class="b" id="m1">বস্তু ব্লার</button></div>
- <button class="b" id="bf"><svg class="i"><use href="#flip"/></svg></button>
-</div>
-<div class="bot">
- <div id="hint">যে বস্তু স্পষ্ট রাখতে চান তাতে ট্যাপ করুন</div>
- <div class="chips" id="ch">
-  <button class="b on" data-k="person"><svg class="i"><use href="#person"/></svg>ব্যক্তি</button>
-  <button class="b" data-k="animal"><svg class="i"><use href="#paw"/></svg>প্রাণী</button>
-  <button class="b" data-k="flower"><svg class="i"><use href="#flower"/></svg>ফুল</button>
-  <button class="b" data-k="plant"><svg class="i"><use href="#leaf"/></svg>গাছ</button>
- </div>
- <div class="row"><svg class="i"><use href="#drop"/></svg><input type="range" id="st" min="0" max="100" value="50"><span id="sv">50</span></div>
- <div class="shut">
-  <button class="th" id="th"><svg class="i"><use href="#img"/></svg></button>
-  <button class="sb" id="sh"><i></i></button>
-  <div class="pill" id="md"><button class="on" data-m="photo">ছবি</button><button data-m="video">ভিডিও</button></div>
- </div>
-</div>
-<div id="ov"><div id="ovm"></div><div style="display:flex;gap:10px"><button class="b on" id="osh"><svg class="i"><use href="#share"/></svg>শেয়ার / সেভ</button><button class="b" id="ocl"><svg class="i"><use href="#close"/></svg>বন্ধ</button></div><div style="font-size:12px;color:#aaa;text-align:center">শেয়ার না চললে ছবির ওপর চেপে ধরে সেভ করুন</div></div>
-<div id="err" hidden><div>ক্যামেরা চালু করা যায়নি।<br>ব্রাউজারে ক্যামেরার অনুমতি দিন, তারপর নিচের বাটনে চাপুন।</div><div id="ed" style="font-size:12px;color:#888"></div><button class="b on" id="rt">ক্যামেরা চালু করুন</button></div>
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#075f49">
+  <meta name="description" content="কাজী ইসমাঈল — বাংলাদেশের ট্রেন ট্র্যাকিং অ্যাপ">
+  <title>কাজী ইসমাঈল | RailTrack BD</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap');
+    :root{--green:#08785b;--dark:#064d3c;--mint:#e8f7ef;--ink:#18372e;--muted:#71867d}
+    *{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:var(--ink);font-family:'Hind Siliguri',sans-serif}
+    header{background:linear-gradient(120deg,#064d3c,#0b8060);color:#fff;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 5px 20px #003c2c25}
+    .brand{display:flex;align-items:center;gap:11px}.logo{width:46px;height:46px;border-radius:15px;background:#e7fff2;display:grid;place-items:center;font-size:26px}
+    .brand h1{font-size:21px;line-height:1.1;margin:0}.brand p{margin:4px 0 0;font-size:11px;color:#d2eee2}
+    .live{font-size:11px;background:#ffffff20;padding:7px 10px;border:1px solid #ffffff30;border-radius:20px}
+    nav{display:flex;gap:6px;padding:10px;background:#fff;overflow:auto;border-bottom:1px solid #e7eee9}
+    nav button{border:0;background:transparent;padding:9px 14px;border-radius:11px;color:#547067;white-space:nowrap;font:600 14px inherit;font-family:inherit}
+    nav button.active{background:var(--mint);color:var(--green)}
+    main{max-width:1100px;margin:auto;padding:15px}
+    .heading{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px}.heading h2{font-size:21px;margin:0}.heading p{margin:2px 0;color:var(--muted);font-size:12px}
+    .tag{font-size:11px;color:var(--green);background:#dff4e8;border-radius:20px;padding:6px 10px;font-weight:700}
+    .mapbox{height:55vh;min-height:340px;max-height:590px;border-radius:19px;overflow:hidden;box-shadow:0 10px 30px #174c381c;background:#dbe9e2;position:relative}
+    #map{height:100%;width:100%}.mapnote{position:absolute;bottom:10px;left:10px;background:#fffedfee;border-radius:9px;padding:6px 9px;font-size:10px;z-index:500;color:#715d27}
+    .notice{margin:10px 0;background:#fff5dc;color:#775d20;border:1px solid #f1e2b8;padding:10px 12px;border-radius:12px;font-size:12px}
+    .card{background:#fff;border-radius:18px;padding:16px;margin-top:13px;box-shadow:0 4px 20px #174c380a}
+    .cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.cardhead h3{margin:0;font-size:18px}.count{background:var(--mint);color:var(--green);border-radius:20px;padding:5px 10px;font-size:12px}
+    .search{width:100%;padding:12px 14px;border:1px solid #dce9e2;border-radius:12px;font:14px inherit;font-family:inherit;outline-color:var(--green);margin:5px 0 10px}
+    .train{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #edf2ef;padding:12px 2px;color:var(--ink);font-family:inherit;cursor:pointer}
+    .trainicon{width:43px;height:43px;background:#eaf7f0;border-radius:13px;display:grid;place-items:center;font-size:23px}
+    .traininfo{flex:1;min-width:0}.traininfo b,.traininfo small{display:block}.traininfo b{font-size:14px}.traininfo small{font-size:11px;color:var(--muted)}
+    .status{font-size:10px;color:#866b29;background:#fff5dd;padding:5px 7px;border-radius:20px;white-space:nowrap}
+    .stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}.station{background:#f2f8f4;padding:13px;border-radius:12px}.station b,.station small{display:block}.station small{font-size:11px;color:var(--muted)}
+    .hidden{display:none!important}footer{text-align:center;padding:22px 12px;color:#82938c;font-size:11px}footer b{color:var(--green)}
+    .leaflet-popup-content-wrapper{border-radius:12px}.trainpin{font-size:25px;filter:drop-shadow(0 2px 2px #0004)}
+    @media(min-width:800px){main{padding:22px}.mapbox{height:62vh}header{padding-left:max(20px,calc((100% - 1060px)/2));padding-right:max(20px,calc((100% - 1060px)/2))}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">🚆</div><div><h1>কাজী ইসমাঈল</h1><p>RailTrack BD · বাংলাদেশের ট্রেন ট্র্যাকিং</p></div></div>
+  <div class="live">● ট্র্যাকিং ড্যাশবোর্ড</div>
+</header>
+<nav>
+  <button class="active" data-tab="mapview">লাইভ ম্যাপ</button>
+  <button data-tab="trainview">সকল ট্রেন</button>
+  <button data-tab="stationview">স্টেশন</button>
+</nav>
+<main>
+  <section id="mapview">
+    <div class="heading"><div><h2>বাংলাদেশ ট্রেন ম্যাপ</h2><p>ট্রেনের অবস্থান ও রুট দেখুন</p></div><span class="tag">RAILTRACK BD</span></div>
+    <div class="mapbox"><div id="map"></div><div class="mapnote">ম্যাপ: © OpenStreetMap contributors</div></div>
+    <div class="notice">⚠️ বর্তমানে প্রদর্শিত ট্রেনের পিনগুলো নমুনা/ডেমো। বাংলাদেশ রেলওয়ের অনুমোদিত GPS/API সংযোগ ছাড়া এগুলো প্রকৃত লাইভ অবস্থান নয়।</div>
+    <div class="card"><div class="cardhead"><h3>ট্রেনের তালিকা</h3><span class="count">নমুনা ট্রেন</span></div><div id="maptrains"></div></div>
+  </section>
+  <section id="trainview" class="hidden">
+    <div class="heading"><div><h2>সকল ট্রেন</h2><p>নাম অথবা ট্রেন নম্বর দিয়ে খুঁজুন</p></div></div>
+    <input id="search" class="search" placeholder="ট্রেনের নাম বা নম্বর লিখুন...">
+    <div class="card" id="alltrains"></div>
+    <div class="notice">এটি প্রাথমিক প্রদর্শনী তালিকা; বাংলাদেশের পূর্ণাঙ্গ সরকারি ট্রেন তালিকা পরে যাচাইকৃত ডেটা দিয়ে যুক্ত করতে হবে।</div>
+  </section>
+  <section id="stationview" class="hidden">
+    <div class="heading"><div><h2>রেলওয়ে স্টেশন</h2><p>নমুনা স্টেশন তালিকা</p></div></div>
+    <div class="card stations" id="stations"></div>
+  </section>
+</main>
+<footer>পরিকল্পনা ও ব্র্যান্ডিং: <b>কাজী ইসমাঈল</b> · RailTrack BD</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-const $=s=>document.querySelector(s),cv=(w=2,h=2)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-const out=$('#out'),o=out.getContext('2d'),src=cv(),s=src.getContext('2d',{willReadFrequently:true}),tmp=cv(),t=tmp.getContext('2d'),sm=cv(),m=sm.getContext('2d'),mk=cv(),k=mk.getContext('2d'),ms=cv(),q=ms.getContext('2d',{willReadFrequently:true}),gs=cv(),gx=gs.getContext('2d',{willReadFrequently:true}),v=$('#v');
-let W=720,H=1280,GW=48,GH=64,MW=64,MH=96,st=null,fr=0,last=null,rt=0,rI=null;
-const K={person:{n:'ব্যক্তি',r:.45,tol:110},animal:{n:'প্রাণী',r:.45,tol:100},flower:{n:'ফুল',r:.2,tol:75},plant:{n:'গাছ',r:.5,tol:90}};
-const S={blur:true,inv:false,stab:true,mode:'photo',str:50,kind:'person',tc:null,cx:.5,cy:.5,face:'environment',rec:null};
-function size(){const vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;const r=Math.min(1,720/Math.min(vw,vh));W=Math.round(vw*r)&~1;H=Math.round(vh*r)&~1;[out,src,tmp].forEach(c=>{c.width=W;c.height=H});GW=48;GH=Math.round(48*H/W);gs.width=GW;gs.height=GH;MW=64;MH=Math.round(64*H/W);mk.width=ms.width=MW;mk.height=ms.height=MH;pc=null}
-v.onloadedmetadata=size;
-async function start(){try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('এই ব্রাউজারে ক্যামেরা সাপোর্ট নেই (HTTPS লাগবে)');if(st)st.getTracks().forEach(x=>x.stop());
-try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.face,width:{ideal:1280},height:{ideal:720}}})}catch(e1){if(e1.name==='NotAllowedError')throw e1;st=await navigator.mediaDevices.getUserMedia({video:true})}
-v.srcObject=st;await v.play();size();$('#err').hidden=true}catch(e){$('#ed').textContent=(e.name||'')+' '+(e.message||'');$('#err').hidden=false}}
-$('#rt').onclick=()=>start();
-let pc=null,pr=null,pos={x:0,y:0},sp={x:0,y:0},cor={x:0,y:0};
-function best(a,b,R=5){let bs=0,bv=1e9;for(let d=-R;d<=R;d++){let sum=0,n=0;for(let i=Math.max(0,-d);i<Math.min(a.length,b.length-d);i++){sum+=Math.abs(a[i]-b[i+d]);n++}sum/=n;if(sum<bv){bv=sum;bs=d}}return bs}
-function stabil(){gx.drawImage(v,0,0,GW,GH);const d=gx.getImageData(0,0,GW,GH).data,c=new Float32Array(GW),r=new Float32Array(GH);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const l=d[(y*GW+x)*4+1];c[x]+=l/GH;r[y]+=l/GW}
-if(pc&&pc.length===GW&&pr.length===GH){pos.x+=best(pc,c);pos.y+=best(pr,r)}pc=c;pr=r;const sc=W/GW,mg=W*.055;
-for(const a of['x','y']){sp[a]+=(pos[a]-sp[a])*.1;let e=(sp[a]-pos[a])*sc;e=Math.max(-mg,Math.min(mg,e));cor[a]=e;sp[a]=pos[a]+e/sc}}
-function mask(){q.drawImage(src,0,0,MW,MH);const d=q.getImageData(0,0,MW,MH).data,im=k.createImageData(MW,MH),p=im.data,P=K[S.kind],asp=H/W;let sx=0,sy=0,sw=0;
-for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=(y*MW+x)*4,nx=x/MW,ny=y/MH;let a;
-if(!S.tc){const e=Math.hypot((nx-.5)/.34,(ny-.5)/.4);a=Math.max(0,Math.min(1,(1.15-e)*4))}
-else{const df=Math.abs(d[i]-S.tc[0])+Math.abs(d[i+1]-S.tc[1])+Math.abs(d[i+2]-S.tc[2]),ds=Math.hypot(nx-S.cx,(ny-S.cy)*asp);a=Math.max(0,Math.min(1,(P.tol-df)/(P.tol*.35)))*Math.max(0,Math.min(1,(P.r-ds)*12));if(a>.5){sx+=nx;sy+=ny;sw++}}
-p[i]=p[i+1]=p[i+2]=255;p[i+3]=255*(S.inv?1-a:a)}
-k.putImageData(im,0,0);if(S.tc&&sw>6){S.cx+=(sx/sw-S.cx)*.25;S.cy+=(sy/sw-S.cy)*.25}}
-function loop(){requestAnimationFrame(loop);if(!v.videoWidth||v.readyState<2)return;
-if(S.stab)stabil();else cor.x=cor.y=0;
-const z=S.stab?1.12:1;s.save();s.translate(W/2+cor.x,H/2+cor.y);s.scale(z,z);s.drawImage(v,-W/2,-H/2,W,H);s.restore();
-if(S.blur){const f=4+S.str*.35,w=Math.max(8,W/f|0),h=Math.max(8,H/f|0);if(sm.width!==w){sm.width=w;sm.height=h}m.drawImage(src,0,0,w,h);o.imageSmoothingQuality='high';o.drawImage(sm,0,0,W,H);
-if(fr++%2===0)mask();t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);t.drawImage(src,0,0);t.globalCompositeOperation='destination-in';t.drawImage(mk,0,0,W,H);t.globalCompositeOperation='source-over';o.drawImage(tmp,0,0)}
-else o.drawImage(src,0,0);
-const tg=$('#tag');if(S.tc){const r=out.getBoundingClientRect(),sc=Math.max(r.width/W,r.height/H);tg.style.display='block';tg.textContent=K[S.kind].n;tg.style.left=(r.left+(r.width-W*sc)/2+S.cx*W*sc)+'px';tg.style.top=(r.top+(r.height-H*sc)/2+S.cy*H*sc)+'px'}else tg.style.display='none'}
-out.onpointerdown=e=>{const r=out.getBoundingClientRect(),sc=Math.max(r.width/W,r.height/H),x=(e.clientX-r.left-(r.width-W*sc)/2)/sc,y=(e.clientY-r.top-(r.height-H*sc)/2)/sc;if(x<0||y<0||x>W||y>H)return;
-const d=s.getImageData(Math.max(0,x-3)|0,Math.max(0,y-3)|0,6,6).data;let a=[0,0,0];for(let i=0;i<d.length;i+=4){a[0]+=d[i];a[1]+=d[i+1];a[2]+=d[i+2]}S.tc=a.map(n=>n/(d.length/4));S.cx=x/W;S.cy=y/H;S.blur=true;$('#hint').style.display='none';ui()};
-$('#tag').onpointerdown=e=>{e.stopPropagation();S.tc=null;$('#hint').style.display=''};
-function ui(){$('#bs').classList.toggle('on',S.stab);$('#m0').classList.toggle('on',!S.inv);$('#m1').classList.toggle('on',S.inv);document.querySelectorAll('#ch .b').forEach(b=>b.classList.toggle('on',b.dataset.k===S.kind));document.querySelectorAll('#md button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));$('#sh').className='sb'+(S.mode==='video'?' vid':'')+(S.rec?' rec':'')}
-$('#bs').onclick=()=>{S.stab=!S.stab;pos={x:0,y:0};sp={x:0,y:0};ui()};
-$('#m0').onclick=()=>{S.inv=false;ui()};$('#m1').onclick=()=>{S.inv=true;ui()};
-$('#bf').onclick=()=>{S.face=S.face==='user'?'environment':'user';start()};
-document.querySelectorAll('#ch .b').forEach(b=>b.onclick=()=>{S.kind=b.dataset.k;ui()});
-document.querySelectorAll('#md button').forEach(b=>b.onclick=()=>{if(S.rec)return;S.mode=b.dataset.m;ui()});
-$('#st').oninput=e=>{S.str=+e.target.value;$('#sv').textContent=S.str};
-function add(b,type){last={b,type,u:URL.createObjectURL(b)};const th=$('#th');th.innerHTML='';if(type==='image')th.style.backgroundImage='url('+last.u+')';else{th.style.backgroundImage='';th.textContent='▶'}}
-$('#sh').onclick=()=>{if(S.mode==='photo'){const f=$('#flash');f.style.transition='none';f.style.opacity=.8;requestAnimationFrame(()=>{f.style.transition='opacity .35s';f.style.opacity=0});out.toBlob(b=>add(b,'image'),'image/jpeg',.93)}else if(!S.rec)rec();else{S.rec.stop()}};
-async function rec(){const cs=out.captureStream(30);try{const a=await navigator.mediaDevices.getUserMedia({audio:true});a.getAudioTracks().forEach(x=>cs.addTrack(x))}catch(e){}
-const mt=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'].find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x));if(!mt){alert('এই ব্রাউজারে ভিডিও রেকর্ডিং চলে না');return}
-const ch=[],r=new MediaRecorder(cs,{mimeType:mt,videoBitsPerSecond:6e6});r.ondataavailable=e=>e.data.size&&ch.push(e.data);
-r.onstop=()=>{clearInterval(rI);$('#tm').style.display='none';cs.getAudioTracks().forEach(x=>x.stop());S.rec=null;ui();add(new Blob(ch,{type:mt.split(';')[0]}),'video')};
-r.start();S.rec=r;rt=Date.now();$('#tm').style.display='block';rI=setInterval(()=>{const n=(Date.now()-rt)/1000|0;$('#tm').textContent='● '+String(n/60|0).padStart(2,'0')+':'+String(n%60).padStart(2,'0')},500);ui()}
-$('#th').onclick=()=>{if(!last)return;const e=document.createElement(last.type==='image'?'img':'video');e.src=last.u;if(e.tagName==='VIDEO'){e.controls=true;e.playsInline=true}$('#ovm').replaceChildren(e);$('#ov').style.display='flex'};
-$('#ocl').onclick=()=>{$('#ov').style.display='none';$('#ovm').replaceChildren()};
-$('#osh').onclick=async()=>{try{const f=new File([last.b],last.type==='image'?'photo.jpg':'video.'+(last.b.type.includes('mp4')?'mp4':'webm'),{type:last.b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else alert('ছবির ওপর চেপে ধরে সেভ করুন')}catch(e){}};
-ui();start();loop();
-</script></body></html>
+const trains=[
+ {no:'701',bn:'সুবর্ণ এক্সপ্রেস',en:'Subarna Express',lat:22.90,lng:91.20},
+ {no:'705',bn:'একতা এক্সপ্রেস',en:'Ekota Express',lat:24.10,lng:89.90},
+ {no:'751',bn:'উপবন এক্সপ্রেস',en:'Upaban Express',lat:24.20,lng:91.00}
+];
+const stations=[
+ ['ঢাকা','Dhaka',23.8103,90.4125],['চট্টগ্রাম','Chattogram',22.3569,91.7832],
+ ['ময়মনসিংহ','Mymensingh',24.7471,90.4203],['সিলেট','Sylhet',24.8949,91.8687],
+ ['রাজশাহী','Rajshahi',24.3745,88.6042],['খুলনা','Khulna',22.8456,89.5403],
+ ['রংপুর','Rangpur',25.7439,89.2752],['ভৈরব বাজার','Bhairab Bazar',24.0524,90.9872]
+];
+const map=L.map('map',{zoomControl:true}).setView([23.8,90.4],6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+stations.forEach(s=>L.circleMarker([s[2],s[3]],{radius:4,color:'#08785b',fillColor:'#fff',fillOpacity:1,weight:2}).addTo(map).bindPopup('<b>'+s[0]+'</b><br>'+s[1]));
+trains.forEach(t=>L.marker([t.lat,t.lng],{icon:L.divIcon({className:'trainpin',html:'🚆',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindPopup('<b>'+t.bn+'</b><br>ট্রেন নং '+t.no+'<br><small>ডেমো অবস্থান — লাইভ GPS নয়</small>'));
+function trainHTML(t){return `<button class="train" onclick="showTrain('${t.no}')"><span class="trainicon">🚆</span><span class="traininfo"><b>${t.bn}</b><small>${t.en} · ট্রেন নং ${t.no}</small></span><span class="status">ডেমো</span></button>`}
+document.getElementById('maptrains').innerHTML=trains.map(trainHTML).join('');
+document.getElementById('alltrains').innerHTML=trains.map(trainHTML).join('');
+document.getElementById('stations').innerHTML=stations.map(s=>`<div class="station"><b>${s[0]}</b><small>${s[1]}</small></div>`).join('');
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['mapview','trainview','stationview'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='mapview')setTimeout(()=>map.invalidateSize(),100)}));
+document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.getElementById('alltrains').innerHTML=trains.filter(t=>(t.bn+t.en+t.no).toLowerCase().includes(q)).map(trainHTML).join('')||'<p>কোনো ট্রেন পাওয়া যায়নি</p>'});
+window.showTrain=no=>{const t=trains.find(x=>x.no===no);if(t){document.querySelector('[data-tab="mapview"]').click();map.setView([t.lat,t.lng],9);}};
+</script>
+</body>
+</html>
